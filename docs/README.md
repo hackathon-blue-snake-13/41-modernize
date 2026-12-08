@@ -4,6 +4,55 @@
 
 This documentation provides a detailed reference for the COBOL-based Student Account Management System. The system manages student account operations including balance queries, credit transactions, and debit transactions.
 
+## Node.js Accounting Application
+
+The migrated application combines the three COBOL modules in
+[`src/accounting/index.js`](../src/accounting/index.js). It follows the sequence
+diagrams below: display the menu, accept an operation and amount, read the current
+balance, validate and calculate the transaction, then update the balance and
+display the result. Amount prompts and balance messages come from the transaction
+logic (the legacy Operations module), not the main menu.
+
+### Setup and Run
+
+Prerequisites: Node.js 22 or later and npm. No third-party runtime or test
+dependencies are needed.
+
+From the repository root:
+
+```bash
+cd src/accounting
+npm install
+npm start
+```
+
+For debugging, select **Run Accounting App** in VS Code's **Run and Debug**
+sidebar. The launch configuration uses the integrated terminal for menu input.
+Run the focused unit and CLI integration tests with `npm test` from
+`src/accounting`.
+
+### Preserved Rules and Agreed Safety Changes
+
+- The four menu options and normal transaction messages remain unchanged.
+- One in-memory account starts at 1000.00; its balance resets on restart.
+- Credits add funds; debits require sufficient funds, including allowing a debit
+  equal to the balance. Failed transactions leave the balance unchanged.
+- Zero credits and debits are allowed. Balance queries are read-only.
+- Integer cents preserve exact arithmetic. Displays retain COBOL's six-digit
+  whole-number field and two decimal places (for example, `001000.00`).
+  A GnuCOBOL comparison exposed a legacy boundary discrepancy: crediting
+  `998999.99` to `1000.00` displayed `999999.90`. Node.js preserves the exact
+  result `999999.99` rather than reproducing that discrepancy.
+- As agreed for data integrity, invalid/negative amounts, sub-cent precision, and
+  amounts above 999999.99 are rejected with explicit messages. A credit that
+  would exceed that balance is also rejected rather than overflowing the legacy
+  field. These guards intentionally improve on COBOL's unvalidated input.
+- Closing input exits cleanly; no incomplete transaction is applied.
+
+The exported `Account` class accepts amount strings for `credit` and `debit`.
+`getBalance()` and successful transactions return integer cents. Rejected
+transactions throw an error without changing the balance.
+
 ## Project Structure
 
 ```

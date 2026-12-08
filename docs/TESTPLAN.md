@@ -12,10 +12,38 @@
 
 | Metric | Value |
 |--------|-------|
-| Total Test Cases | 25 |
+| Total Test Cases | 47 |
 | Test Environment | GnuCOBOL 3.1.2 / Node.js (Post-Migration) |
 | Test Date | TBD |
 | Test By | QA/Stakeholder |
+
+---
+
+## Node.js Automated Tests
+
+Run `npm test` from `src/accounting`. The tests in
+[`index.test.js`](../src/accounting/index.test.js) use Node.js's built-in test
+runner, so no additional test framework packages are required. Test names
+reference the case IDs below; cases with identical flows may share a test.
+Automated results do not replace stakeholder sign-off.
+
+The original COBOL-plan expectations below are retained for review. The Node.js
+tests make these distinctions explicit:
+
+- **TC-019 and TC-035:** The plan describes accepting or capping overflowing
+  credits, or having no upper limit. The agreed Node.js behavior rejects credits
+  that exceed 999999.99 and leaves the balance unchanged. The automated tests
+  check that behavior, not the original acceptance expectations; stakeholders
+  should review this difference.
+- **TC-042:** The plan leaves fractional-cent behavior to be verified. The
+  agreed Node.js behavior rejects `100.125` without changing the balance.
+- **TC-039 and TC-046:** The tests verify that a new process starts with a fresh
+  balance; the application does not display a separate storage acknowledgment.
+- **TC-047:** The test checks the permitted error response for `12` and that the
+  next line is processed as a new choice.
+- Expected balance values in the table are shown without leading zeros. Actual
+  COBOL and Node.js displays use six digits before the decimal point, such as
+  `001000.00`; the tests check this display format.
 
 ---
 
